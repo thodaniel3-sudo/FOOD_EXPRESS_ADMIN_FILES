@@ -1,0 +1,333 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="Food Express Administrator Control Center">
+    <title>Food Express | Admin Dashboard</title>
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
+    <link rel="stylesheet" href="./css/admin-dashboard.css">
+</head>
+
+<body>
+<div id="app" class="app">
+
+    <div id="sidebarOverlay" class="sidebar-overlay"></div>
+
+    <aside id="sidebar" class="sidebar">
+        <div class="brand">
+            <div class="brand-mark"><i class="fa-solid fa-utensils"></i></div>
+            <div>
+                <strong>Food Express</strong>
+                <span>Administration</span>
+            </div>
+        </div>
+
+        <nav class="nav" aria-label="Admin navigation">
+            <div class="nav-label">MAIN</div>
+            <button class="nav-item active" data-section="dashboard"><i class="fa-solid fa-chart-pie"></i><span>Dashboard</span></button>
+            <button class="nav-item" data-section="orders"><i class="fa-solid fa-bag-shopping"></i><span>Orders</span><b id="navOrderCount" class="nav-badge">0</b></button>
+            <button class="nav-item" data-section="customers"><i class="fa-solid fa-users"></i><span>Customers</span></button>
+            <button class="nav-item" data-section="riders"><i class="fa-solid fa-motorcycle"></i><span>Riders</span></button>
+            <button class="nav-item" data-section="deliveries"><i class="fa-solid fa-truck-fast"></i><span>Deliveries</span></button>
+
+            <div class="nav-label">OPERATIONS</div>
+            <button class="nav-item" data-section="payments"><i class="fa-solid fa-credit-card"></i><span>Payments</span></button>
+            <button class="nav-item" data-section="tickets"><i class="fa-solid fa-ticket"></i><span>Meal Tickets</span></button>
+
+            <div class="nav-label">SYSTEM</div>
+            <button class="nav-item" data-section="database"><i class="fa-solid fa-database"></i><span>System</span></button>
+            <button class="nav-item" data-section="profile"><i class="fa-solid fa-user-shield"></i><span>My Profile</span></button>
+        </nav>
+
+        <div class="sidebar-bottom">
+            <div class="connection-pill"><span id="connectionDot"></span><span id="connectionText">Checking API...</span></div>
+            <button id="logoutButton" class="logout"><i class="fa-solid fa-right-from-bracket"></i><span>Logout</span></button>
+        </div>
+    </aside>
+
+    <main class="main">
+        <header class="topbar">
+            <div class="topbar-left">
+                <button id="menuButton" class="icon-btn mobile-only" aria-label="Open menu"><i class="fa-solid fa-bars"></i></button>
+                <div>
+                    <span class="eyebrow">FOOD EXPRESS ADMINISTRATION</span>
+                    <h1 id="pageTitle">Dashboard</h1>
+                </div>
+            </div>
+
+            <div class="topbar-actions">
+                <div class="live-indicator"><span></span> Live</div>
+                <button id="refreshButton" class="btn btn-secondary"><i class="fa-solid fa-rotate"></i><span>Refresh</span></button>
+                <button id="themeButton" class="icon-btn" title="Toggle theme"><i class="fa-solid fa-moon"></i></button>
+                <div class="admin-mini">
+                    <div id="adminInitial" class="avatar">A</div>
+                    <div class="admin-mini-text">
+                        <strong id="adminName">Administrator</strong>
+                        <span id="adminRole">Administrator</span>
+                    </div>
+                </div>
+            </div>
+        </header>
+
+        <div class="content">
+            <div id="notification" class="notification" role="status"></div>
+
+            <!-- DASHBOARD -->
+            <section id="dashboardSection" class="section active">
+                <div class="hero">
+                    <div>
+                        <span class="eyebrow">CONTROL CENTER</span>
+                        <h2>Good day, <span id="welcomeName">Administrator</span>.</h2>
+                        <p>Monitor orders, customers, riders and delivery operations from one place.</p>
+                    </div>
+                    <button class="btn btn-primary" data-action="refresh"><i class="fa-solid fa-rotate"></i> Refresh data</button>
+                </div>
+
+                <div class="stats-grid">
+                    <article class="stat-card">
+                        <div class="stat-icon orange"><i class="fa-solid fa-bag-shopping"></i></div>
+                        <div><span>Total Orders</span><strong id="statOrders">0</strong><small id="statOrdersSub">0 pending</small></div>
+                    </article>
+                    <article class="stat-card">
+                        <div class="stat-icon blue"><i class="fa-solid fa-users"></i></div>
+                        <div><span>Customers</span><strong id="statCustomers">0</strong><small id="statCustomersSub">0 active</small></div>
+                    </article>
+                    <article class="stat-card">
+                        <div class="stat-icon green"><i class="fa-solid fa-motorcycle"></i></div>
+                        <div><span>Riders</span><strong id="statRiders">0</strong><small id="statRidersSub">0 active</small></div>
+                    </article>
+                    <article class="stat-card">
+                        <div class="stat-icon purple"><i class="fa-solid fa-user-shield"></i></div>
+                        <div><span>Administrators</span><strong id="statAdmins">0</strong><small>Authorized admins</small></div>
+                    </article>
+                    <article class="stat-card">
+                        <div class="stat-icon teal"><i class="fa-solid fa-naira-sign"></i></div>
+                        <div><span>Order Value</span><strong id="statValue">₦0.00</strong><small>From loaded orders</small></div>
+                    </article>
+                    <article class="stat-card">
+                        <div class="stat-icon red"><i class="fa-solid fa-triangle-exclamation"></i></div>
+                        <div><span>Attention</span><strong id="statAttention">0</strong><small>Pending / cancelled</small></div>
+                    </article>
+                </div>
+
+                <div class="dashboard-grid">
+                    <article class="panel">
+                        <div class="panel-head"><div><span class="eyebrow">ORDER PIPELINE</span><h3>Current order status</h3></div><button class="text-btn" data-section-link="orders">View orders <i class="fa-solid fa-arrow-right"></i></button></div>
+                        <div class="pipeline" id="pipeline"></div>
+                    </article>
+
+                    <article class="panel">
+                        <div class="panel-head"><div><span class="eyebrow">RECENT ACTIVITY</span><h3>Latest orders</h3></div><button class="text-btn" data-section-link="orders">All orders <i class="fa-solid fa-arrow-right"></i></button></div>
+                        <div id="recentOrders" class="recent-list"></div>
+                    </article>
+                </div>
+            </section>
+
+            <!-- ORDERS -->
+            <section id="ordersSection" class="section">
+                <div class="section-heading">
+                    <div><span class="eyebrow">OPERATIONS</span><h2>Orders</h2><p>Every order returned by the administrator API.</p></div>
+                    <div class="heading-actions"><button class="btn btn-secondary" data-action="export-orders"><i class="fa-solid fa-file-csv"></i> Export CSV</button><button class="btn btn-primary" data-action="refresh"><i class="fa-solid fa-rotate"></i> Refresh</button></div>
+                </div>
+
+                <div class="toolbar">
+                    <div class="search"><i class="fa-solid fa-magnifying-glass"></i><input id="orderSearch" placeholder="Search order, customer, phone or rider..."></div>
+                    <select id="orderStatus"><option value="all">All statuses</option><option value="pending">Pending</option><option value="confirmed">Confirmed</option><option value="preparing">Preparing</option><option value="ready">Ready</option><option value="assigned">Assigned</option><option value="out_for_delivery">Out for delivery</option><option value="delivered">Delivered</option><option value="cancelled">Cancelled</option></select>
+                    <select id="orderSort"><option value="newest">Newest first</option><option value="oldest">Oldest first</option><option value="highest">Highest value</option><option value="lowest">Lowest value</option></select>
+                </div>
+
+                <div class="table-panel">
+                    <div class="table-meta"><span id="orderMeta">0 orders</span><span id="orderFilterMeta"></span></div>
+                    <div class="table-wrap">
+                        <table>
+                            <thead><tr><th>Order</th><th>Customer</th><th>Items</th><th>Amount</th><th>Status</th><th>Rider</th><th>Created</th><th></th></tr></thead>
+                            <tbody id="ordersBody"></tbody>
+                        </table>
+                    </div>
+                    <div id="ordersEmpty" class="empty-state"><i class="fa-solid fa-bag-shopping"></i><h3>No orders found</h3><p>Try changing your search or status filter.</p></div>
+                </div>
+            </section>
+
+            <!-- CUSTOMERS -->
+            <section id="customersSection" class="section">
+                <div class="section-heading">
+                    <div><span class="eyebrow">CUSTOMER MANAGEMENT</span><h2>Customers</h2><p>Registered customer profiles.</p></div>
+                    <div class="heading-actions"><button class="btn btn-secondary" data-action="export-customers"><i class="fa-solid fa-file-csv"></i> Export CSV</button><button class="btn btn-primary" data-action="refresh"><i class="fa-solid fa-rotate"></i> Refresh</button></div>
+                </div>
+                <div class="toolbar">
+                    <div class="search"><i class="fa-solid fa-magnifying-glass"></i><input id="customerSearch" placeholder="Search name, email or phone..."></div>
+                    <select id="customerStatus"><option value="all">All statuses</option><option value="active">Active</option><option value="inactive">Inactive</option></select>
+                </div>
+                <div class="table-panel">
+                    <div class="table-meta"><span id="customerMeta">0 customers</span></div>
+                    <div class="table-wrap">
+                        <table>
+                            <thead><tr><th>Customer</th><th>Phone</th><th>Address</th><th>Status</th><th>Registered</th><th></th></tr></thead>
+                            <tbody id="customersBody"></tbody>
+                        </table>
+                    </div>
+                    <div id="customersEmpty" class="empty-state"><i class="fa-solid fa-users"></i><h3>No customers found</h3><p>There are no matching customers.</p></div>
+                </div>
+            </section>
+
+            <!-- RIDERS -->
+            <section id="ridersSection" class="section">
+                <div class="section-heading">
+                    <div><span class="eyebrow">DELIVERY TEAM</span><h2>Riders</h2><p>Rider profiles and vehicle information.</p></div>
+                    <div class="heading-actions"><button class="btn btn-secondary" data-action="export-riders"><i class="fa-solid fa-file-csv"></i> Export CSV</button><button class="btn btn-primary" data-action="refresh"><i class="fa-solid fa-rotate"></i> Refresh</button></div>
+                </div>
+                <div class="toolbar">
+                    <div class="search"><i class="fa-solid fa-magnifying-glass"></i><input id="riderSearch" placeholder="Search rider, code, phone or vehicle..."></div>
+                    <select id="riderStatus"><option value="all">All statuses</option><option value="active">Active</option><option value="inactive">Inactive</option></select>
+                </div>
+                <div class="table-panel">
+                    <div class="table-meta"><span id="riderMeta">0 riders</span></div>
+                    <div class="table-wrap">
+                        <table>
+                            <thead><tr><th>Rider</th><th>Code</th><th>Phone</th><th>Vehicle</th><th>Status</th><th>Joined</th><th></th></tr></thead>
+                            <tbody id="ridersBody"></tbody>
+                        </table>
+                    </div>
+                    <div id="ridersEmpty" class="empty-state"><i class="fa-solid fa-motorcycle"></i><h3>No riders found</h3><p>There are no matching riders.</p></div>
+                </div>
+            </section>
+
+            <!-- DELIVERIES -->
+            <section id="deliveriesSection" class="section">
+                <div class="section-heading">
+                    <div><span class="eyebrow">LOGISTICS</span><h2>Deliveries</h2><p>Delivery workload derived from the current order and rider assignment data.</p></div>
+                    <button class="btn btn-primary" data-action="refresh"><i class="fa-solid fa-rotate"></i> Refresh</button>
+                </div>
+                <div class="stats-grid compact">
+                    <article class="stat-card"><div class="stat-icon orange"><i class="fa-solid fa-clock"></i></div><div><span>Waiting</span><strong id="deliveryWaiting">0</strong><small>Pending / confirmed</small></div></article>
+                    <article class="stat-card"><div class="stat-icon blue"><i class="fa-solid fa-utensils"></i></div><div><span>Preparing</span><strong id="deliveryPreparing">0</strong><small>Kitchen stage</small></div></article>
+                    <article class="stat-card"><div class="stat-icon purple"><i class="fa-solid fa-user-check"></i></div><div><span>Assigned</span><strong id="deliveryAssigned">0</strong><small>Rider assigned</small></div></article>
+                    <article class="stat-card"><div class="stat-icon teal"><i class="fa-solid fa-truck-fast"></i></div><div><span>In Transit</span><strong id="deliveryTransit">0</strong><small>Out for delivery</small></div></article>
+                </div>
+                <div class="table-panel">
+                    <div class="table-meta"><span id="deliveryMeta">0 deliveries</span></div>
+                    <div class="table-wrap">
+                        <table>
+                            <thead><tr><th>Order</th><th>Customer</th><th>Rider</th><th>Delivery Address</th><th>Order Status</th><th>Assignment</th><th>Created</th><th></th></tr></thead>
+                            <tbody id="deliveriesBody"></tbody>
+                        </table>
+                    </div>
+                    <div id="deliveriesEmpty" class="empty-state"><i class="fa-solid fa-truck"></i><h3>No delivery records</h3><p>Orders will appear here as delivery activity is created.</p></div>
+                </div>
+            </section>
+
+            <!-- PAYMENTS -->
+            <section id="paymentsSection" class="section">
+                <div class="section-heading">
+                    <div><span class="eyebrow">PAYMENTS</span><h2>Payment Overview</h2><p>Payment processing exists in the backend, but the current administrator API does not expose a payment-management endpoint.</p></div>
+                </div>
+                <div class="notice-card"><i class="fa-solid fa-circle-info"></i><div><strong>Why payment records are not shown here</strong><p>The project contains <code>fe_payments</code> and server-side Paystack verification, but the supplied admin routes currently expose dashboard, customers, orders, riders and meal tickets — not administrator payment records. This dashboard deliberately does not invent payment data.</p></div></div>
+                <div class="stats-grid compact">
+                    <article class="stat-card"><div class="stat-icon teal"><i class="fa-solid fa-naira-sign"></i></div><div><span>Total order value</span><strong id="paymentOrderValue">₦0.00</strong><small>Loaded from fe_orders</small></div></article>
+                    <article class="stat-card"><div class="stat-icon green"><i class="fa-solid fa-circle-check"></i></div><div><span>Delivered value</span><strong id="paymentDeliveredValue">₦0.00</strong><small>Delivered orders</small></div></article>
+                    <article class="stat-card"><div class="stat-icon orange"><i class="fa-solid fa-clock"></i></div><div><span>Pending value</span><strong id="paymentPendingValue">₦0.00</strong><small>Pending orders</small></div></article>
+                </div>
+            </section>
+
+            <!-- TICKETS -->
+            <section id="ticketsSection" class="section">
+                <div class="section-heading">
+                    <div><span class="eyebrow">MEAL SERVICE</span><h2>Meal Tickets</h2><p>All meal tickets returned by the administrator endpoint.</p></div>
+                    <button class="btn btn-primary" data-action="refresh"><i class="fa-solid fa-rotate"></i> Refresh</button>
+                </div>
+                <div class="toolbar">
+                    <div class="search"><i class="fa-solid fa-magnifying-glass"></i><input id="ticketSearch" placeholder="Search ticket number or ID..."></div>
+                    <select id="ticketStatus"><option value="all">All statuses</option><option value="active">Active</option><option value="scanned">Scanned</option><option value="delivered">Delivered</option><option value="cancelled">Cancelled</option><option value="expired">Expired</option></select>
+                </div>
+                <div class="table-panel">
+                    <div class="table-meta"><span id="ticketMeta">0 tickets</span></div>
+                    <div class="table-wrap">
+                        <table>
+                            <thead><tr><th>Ticket</th><th>Order ID</th><th>Customer ID</th><th>Status</th><th>Created</th><th>Scanned</th><th>Delivered</th></tr></thead>
+                            <tbody id="ticketsBody"></tbody>
+                        </table>
+                    </div>
+                    <div id="ticketsEmpty" class="empty-state"><i class="fa-solid fa-ticket"></i><h3>No meal tickets found</h3><p>No tickets match the current filter.</p></div>
+                </div>
+            </section>
+
+            <!-- SYSTEM -->
+            <section id="databaseSection" class="section">
+                <div class="section-heading">
+                    <div><span class="eyebrow">SYSTEM</span><h2>System Status</h2><p>Administrative API and database-backed modules available to this dashboard.</p></div>
+                    <button class="btn btn-primary" data-action="health"><i class="fa-solid fa-heart-pulse"></i> Test connection</button>
+                </div>
+                <div class="system-grid">
+                    <article class="system-card"><i class="fa-solid fa-server"></i><div><span>Backend API</span><strong id="systemApi">Checking...</strong><small>http://localhost:5000</small></div></article>
+                    <article class="system-card"><i class="fa-solid fa-shield-halved"></i><div><span>Admin session</span><strong id="systemAuth">Checking...</strong><small>Protected by requireAdmin</small></div></article>
+                    <article class="system-card"><i class="fa-solid fa-database"></i><div><span>Supabase access</span><strong id="systemDb">Through backend</strong><small>Service role remains server-side</small></div></article>
+                </div>
+                <div class="panel">
+                    <div class="panel-head"><div><span class="eyebrow">MODULES</span><h3>Known backend modules</h3></div></div>
+                    <div class="module-grid">
+                        <span><i class="fa-solid fa-check"></i> Dashboard</span><span><i class="fa-solid fa-check"></i> Customers</span><span><i class="fa-solid fa-check"></i> Orders</span><span><i class="fa-solid fa-check"></i> Riders</span><span><i class="fa-solid fa-check"></i> Meal Tickets</span><span><i class="fa-solid fa-check"></i> Paystack server integration</span><span><i class="fa-solid fa-check"></i> Supabase</span><span><i class="fa-solid fa-shield"></i> Admin authentication</span>
+                    </div>
+                </div>
+            </section>
+
+            <!-- PROFILE -->
+            <section id="profileSection" class="section">
+                <div class="section-heading">
+                    <div><span class="eyebrow">ACCOUNT</span><h2>My Profile</h2><p>Authenticated administrator information.</p></div>
+                </div>
+                <div class="profile-card">
+                    <div id="profileAvatar" class="profile-avatar">A</div>
+                    <div class="profile-info">
+                        <span class="eyebrow">AUTHORIZED ADMINISTRATOR</span>
+                        <h2 id="profileName">Loading...</h2>
+                        <div class="profile-grid">
+                            <div><span>Email</span><strong id="profileEmail">—</strong></div>
+                            <div><span>Role</span><strong id="profileRole">—</strong></div>
+                            <div><span>Status</span><strong id="profileStatus" class="status active">—</strong></div>
+                            <div><span>Account ID</span><strong id="profileId" class="mono">—</strong></div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+        </div>
+
+        <footer class="footer">© 2026 Food Express · Administrator Control Center</footer>
+    </main>
+</div>
+
+<!-- ORDER MODAL -->
+<div id="orderModal" class="modal" aria-hidden="true">
+    <div class="modal-card large">
+        <button class="modal-close" data-close-modal="orderModal"><i class="fa-solid fa-xmark"></i></button>
+        <div class="modal-head"><div><span class="eyebrow">ORDER DETAILS</span><h2 id="modalOrderNumber">Order</h2><span id="modalOrderDate" class="muted">—</span></div><span id="modalOrderStatus" class="status">—</span></div>
+        <div class="modal-grid">
+            <div class="detail-card"><h4><i class="fa-solid fa-user"></i> Customer</h4><div id="modalCustomer">—</div></div>
+            <div class="detail-card"><h4><i class="fa-solid fa-motorcycle"></i> Rider</h4><div id="modalRider">Not assigned</div></div>
+            <div class="detail-card"><h4><i class="fa-solid fa-location-dot"></i> Delivery</h4><div id="modalAddress">—</div></div>
+            <div class="detail-card"><h4><i class="fa-solid fa-money-bill-wave"></i> Amount</h4><div id="modalAmount">₦0.00</div></div>
+        </div>
+        <div class="detail-card items-card"><h4><i class="fa-solid fa-utensils"></i> Ordered items</h4><div id="modalItems"></div></div>
+        <div class="detail-card"><h4><i class="fa-solid fa-timeline"></i> Timeline</h4><div id="modalTimeline" class="timeline"></div></div>
+    </div>
+</div>
+
+<!-- CUSTOMER/RIDER MODAL -->
+<div id="personModal" class="modal" aria-hidden="true">
+    <div class="modal-card">
+        <button class="modal-close" data-close-modal="personModal"><i class="fa-solid fa-xmark"></i></button>
+        <div id="personModalContent"></div>
+    </div>
+</div>
+
+<div id="globalLoading" class="loading-overlay" hidden>
+    <div class="loader-box"><i class="fa-solid fa-circle-notch fa-spin"></i><strong>Loading Food Express...</strong><span>Please wait</span></div>
+</div>
+
+<script src="./js/admin-dashboard.js" defer></script>
+</body>
+</html>
